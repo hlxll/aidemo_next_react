@@ -82,15 +82,22 @@ export class AppService {
     const loader = new DocxLoader(new Blob([new Uint8Array(fileData)]));
     const docs = await loader.load();
     const chunks = await textSplitter.splitDocuments(docs);
-    const collection = await client.getOrCreateCollection({
-      name: 'knowledge',
-    });
-    textSplitter.splitText(docs.reduce((acc, cur) => acc + cur.pageContent, '')).then((text) => {
-      //  存入向量数据库
-      text.forEach(item=>{
-        this.addToChroma(collection, item, fileName);
+    try{
+      const collection = await client.getOrCreateCollection({
+        name: 'knowledge',
+      });
+      textSplitter.splitText(docs.reduce((acc, cur) => acc + cur.pageContent, '')).then((text) => {
+        //  存入向量数据库
+        text.forEach(item=>{
+          this.addToChroma(collection, item, fileName);
+        })
       })
-    })
+    }catch(error){
+      console.error('Error uploading DOCX file:', error);
+      throw error;
+    }
+
+    
     return chunks;
   }
 

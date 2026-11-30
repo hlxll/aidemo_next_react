@@ -16,6 +16,10 @@ https://pypi.mirrors.ustc.edu.cn/simple
 ## MySQL
 
 
+# Nestjs
+## chroma
+docker pull chromadb/chroma:1.4.4
+
 # AI 对话项目
 ## 语音解析
 AI 对话项目，建议直接走 Web Audio API + WebSocket + FastAPI 后端；
