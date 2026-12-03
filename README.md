@@ -13,12 +13,26 @@ https://pypi.mirrors.ustc.edu.cn/simple
 .venv/bin/python3 -m pip install -r requirements.txt:用项目文件更新虚拟环境
 .venv/bin/python3 -m pip install backName:安装后端依赖包
 
+项目结构
+- python/
+  - crud/增删改查
+    - db.py
+  - routers/路由模块
+    - db.py
+  - models/数据库模型
+    - db.py
+  - utils/工具函数
+    - db.py
+  - schemas/数据验证模型
+    - db.py
+  - config/配置文件
+  - main.py
 ## MySQL
 
 
 # Nestjs
 ## chroma
-docker pull chromadb/chroma:1.4.4
+client版本2.4.6，适配server版本1.0.21
 
 # AI 对话项目
 ## 语音解析

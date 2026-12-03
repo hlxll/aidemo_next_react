@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { UseAppSelector } from '../../store';
 
 interface SubmitResult {
   message: string;
@@ -13,7 +14,7 @@ export default function AddEmbeddPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-
+  const userName = UseAppSelector((state) => state.user.name);
   const submit = async () => {
     if (!text.trim()) {
       setError('请输入要入库的文本');
@@ -27,13 +28,16 @@ export default function AddEmbeddPage() {
       if (id.trim()) body.id = id.trim();
 
       const res = await api.post('/addEmbedd', body);
+      if (!res) {
+        setError('请求失败：网络错误或服务不可达');
+        return;
+      }
       const data = (await res.json()) as SubmitResult;
       setResult(data);
       setText('');
       setId('');
-    } catch (e: any) {
-      // 从 api.post 拿不到 response body（它 throw 了），这里只能显示通用错误
-      const msg = e?.message ?? String(e);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
       if (msg.includes('400')) {
         setError('请求参数或后端服务异常：400，请检查后端日志');
       } else if (msg.includes('fetch') || msg.includes('Failed to fetch')) {
@@ -45,7 +49,9 @@ export default function AddEmbeddPage() {
       setLoading(false);
     }
   };
-
+  useEffect(()=>{
+    console.log(userName)
+  },[userName])
   return (
     <div className="pageWrap">
       <h1>入库 Embedding</h1>

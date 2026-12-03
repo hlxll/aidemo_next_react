@@ -8,6 +8,7 @@ export function getChromaClient() {
     client = new ChromaClient({
       path: process.env.CHROMA_URL || "http://localhost:8000",
     });
+    
   }
   return client;
 }

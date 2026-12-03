@@ -1,7 +1,7 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useContext, use } from 'react';
 import { api } from './api';
 import Password from './component/password';
-
+import { ThemeContext } from './component/ContextVal';
 /** 语音流 WebSocket 地址：生产同源 /api/audio-stream，开发连本地 3000 */
 const WS_AUDIO_URL =
   import.meta.env.VITE_WS_AUDIO_URL ??
@@ -57,7 +57,9 @@ export function App() {
   const maxRetries = 5;
   const retriesTime = 1000;
   const threadIdMax30 = '1234567890';  //管理唯一的key，后期使用userid拼接
-
+  // 获取最近的provider数据
+  const theme = useContext(ThemeContext);
+  const themeValue = use(ThemeContext)
   /** 往列表末尾追加一条新内容 */
   const appendAnswer = (text: string) => {
     setAnswer((prev) => [...prev, text]);
@@ -120,8 +122,12 @@ export function App() {
     releaseAudio();
   };
 
+
   useEffect(() => {
+    console.log(theme);
+    console.log(themeValue)
     api.post('/getChatHistory', { threadId: threadIdMax30 }).then(async (res) => {
+      if (!res) return;
       const data = await res.json();
       const list: Array<{ role: string; content: string }> = data.history ?? [];
       setAnswer(
@@ -130,10 +136,12 @@ export function App() {
           .map((m) => `${m.role === 'user' ? '我' : 'AI'}: ${m.content}`)
       );
     }); 
+    // changeName('张三');
     return () => {
       releaseAudio();
     };
   }, []);
+  
   // 工具调用回答
   const callbackFun = async ()=>{
     setLoading(true);
@@ -141,6 +149,11 @@ export function App() {
     if(tool === 'knowledge'){
       // 非流式接口 → 直接 res.json()
       const res = await api.post('/search', { query: question });
+      if (!res) {
+        updateLastAnswer('请求失败：网络错误或服务不可达');
+        setLoading(false);
+        return;
+      }
       const data = await res.json();
       const docs: { summary: { content: string } } = data.result ?? {};
       console.log(docs);
@@ -158,6 +171,7 @@ export function App() {
             signal: abortController.current.signal,
           }
         );
+        if (!response) break; // api.post 失败时返回 null，退出重试循环
         const reader = response.body?.getReader();
         const decoder = new TextDecoder();
         let buffer = '';

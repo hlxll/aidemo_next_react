@@ -519,13 +519,18 @@ export class AppService {
     if (!text?.trim()) {
       throw new BadRequestException('text 不能为空');
     }
+    try{
+      const collection = await client.getOrCreateCollection({
+        name: 'knowledge',
+      });
 
-    const collection = await client.getOrCreateCollection({
-      name: 'knowledge',
-    });
-
-    const result = await this.addToChroma(collection, text, id);
-    return result;
+      const result = await this.addToChroma(collection, text, id);
+      return result;
+    } catch (err: any) {
+      console.error('addToChroma error:', err);
+      throw err;
+    }
+    
   }
 
   async addToChroma(collection: ChromaDB.Collection, text: string, id?: string) {

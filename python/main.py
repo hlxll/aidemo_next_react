@@ -8,8 +8,8 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse, PlainTextResponse
 
-from routers.db import createTable  # noqa: F401  全局唯一的 engine / Base / 会话工厂
-from routers.User import mysql  # noqa: F401  必须 import，ManPeople 才会登记进 Base.metadata
+from crud.db import createTable  # noqa: F401  全局唯一的 engine / Base / 会话工厂
+from routers import user  # noqa: F401  必须 import，ManPeople 才会登记进 Base.metadata
 
 
 @asynccontextmanager
@@ -23,7 +23,6 @@ async def lifespan(app: FastAPI):
     yield
 
 
-# from orderPack.order import create_order
 app = FastAPI(
     title="AI-Demo FastAPI",
     version="0.1.0",
@@ -49,12 +48,11 @@ async def middle1(request, call_next):
     response = await call_next(request)
     print("响应后", response.status_code)
     return response
-app.include_router(mysql.router, prefix="/api", tags=["mysql"])
+app.include_router(user.router, prefix="/api", tags=["mysql"])
 
 # 装饰器
 @app.get("/", tags=["health"])
 async def root() -> dict:
-    # create_order()
     return {"message": "ok", "service": "fastapi"}
 
 # 查询参数，路径不定义，参数定义后，直接获取路径？后面的参数，使用query定义参数限制

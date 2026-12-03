@@ -14,8 +14,12 @@
     "fetch": "^1.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.7",
-    "zod": "^4.6.7"
+    "redux": "^5.0.1",
+    "redux-thunk": "^3.1.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
