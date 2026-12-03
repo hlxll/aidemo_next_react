@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
-import { AppController, AudioStreamGateway } from './app.controller.js';
+import {
+  AppController,
+  AudioStreamGateway,
+  TextStreamingGateway,
+} from './app.controller.js';
 import { AppService } from './app.service.js';
 import {HttpModule} from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
@@ -34,6 +38,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
   ],
   controllers: [AppController],
-  providers: [AppService, AudioStreamGateway],
+  providers: [AppService, AudioStreamGateway, TextStreamingGateway],
 })
 export class AppModule {}

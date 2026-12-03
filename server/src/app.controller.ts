@@ -281,6 +281,7 @@ export class AppController {
  * 语音流 WebSocket：前端持续推送 16bit PCM 二进制帧，
  * 服务端按静音间隔拼接成 WAV 后调用识别接口，把文本回推给前端。
  */
+// WebSocketGateway装饰器配置这个类是websocket网关
 @WebSocketGateway({ path: '/audio-stream' })
 export class AudioStreamGateway
   implements OnGatewayConnection, OnGatewayDisconnect
@@ -398,5 +399,45 @@ export class AudioStreamGateway
     }
 
     await session.queue;
+  }
+}
+
+@WebSocketGateway({ path: '/text-streaming' })
+export class TextStreamingGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  private readonly logger = new Logger(TextStreamingGateway.name);
+  /** 每条连接自己的推送定时器，断开时必须清掉，否则会一直往死连接里写 */
+  private readonly timers = new Map<any, NodeJS.Timeout>();
+
+  handleConnection(client: any) {
+    this.logger.log('文本流连接建立');
+    client.on('message', (raw: RawData, isBinary: boolean) => {
+      if (isBinary) return;
+      const text = raw.toString().trim();
+      if (text !== 'client-start') return;
+
+      // 重复发 client-start 时不要叠加多个定时器
+      const old = this.timers.get(client);
+      if (old) clearInterval(old);
+
+      const timer = setInterval(() => {
+        // 连接已关闭就停止推送，避免 send 抛异常
+        if (client.readyState !== 1) {
+          clearInterval(timer);
+          this.timers.delete(client);
+          return;
+        }
+        client.send(JSON.stringify({ text: '你好' }));
+      }, 10);
+      this.timers.set(client, timer);
+    });
+  }
+
+  handleDisconnect(client: any) {
+    const timer = this.timers.get(client);
+    if (timer) {
+      clearInterval(timer);
+      this.timers.delete(client);
+    }
+    this.logger.log('文本流连接关闭');
   }
 }
